@@ -19,7 +19,6 @@ html {
 
 body {
   margin: 0;
-  min-width: 1280px;
   background: var(--background);
   color: white;
   font-family: "Urbanist", Arial, sans-serif;
@@ -46,6 +45,18 @@ img {
   outline: 2px solid #c4a5ff;
   outline-offset: 4px;
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  inset: 12px auto auto 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--background);
+  transform: translateY(calc(-100% - 20px));
+}
+
+.skip-link:focus { transform: none; }
 
 .page-container {
   width: calc(100% - 160px);
@@ -136,6 +147,26 @@ img {
   width: 114px;
   height: 34px;
 }
+
+.navbar__menu { display: contents; }
+.navbar__menu[hidden], .nav-toggle[hidden] { display: none; }
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  color: white;
+  font-size: 14px;
+}
+
+.nav-toggle[aria-expanded="false"] .nav-toggle__close,
+.nav-toggle[aria-expanded="true"] .nav-toggle__open { display: none; }
 
 .nav-links {
   display: flex;
@@ -254,7 +285,7 @@ img {
 }
 
 .button--primary:hover {
-  background: #885cff;
+  background: #7f52fb;
 }
 
 .stats {
@@ -470,6 +501,7 @@ img {
 /* Характеристики объекта выводятся небольшими плашками в один ряд */
 .property-card__features {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -523,6 +555,8 @@ img {
   box-shadow: inset 0 1px var(--line);
 }
 
+.section-navigation[hidden] { display: none; }
+
 .section-navigation p {
   margin: 0;
   color: var(--text-muted);
@@ -543,10 +577,7 @@ img {
   background: var(--surface-soft);
 }
 
-.section-arrow:disabled {
-  background: var(--background);
-  cursor: default;
-}
+.section-arrow:hover { background: #282828; }
 
 /* У недвижимости и отзывов общие заголовки, сетка и нижняя навигация */
 /* Внутри отзыва используем flex, чтобы имена авторов были на одном уровне */
@@ -775,8 +806,9 @@ body.modal-open { overflow: hidden; }
 .property-dialog__header p { margin: 0; color: var(--text-muted); }
 
 .property-dialog__close {
-  width: 40px;
-  height: 40px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -811,6 +843,7 @@ body.modal-open { overflow: hidden; }
 /* Отключаем плавную прокрутку, если пользователь предпочитает меньше анимации */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .button, .nav-link, .nav-contact { transition: none; }
 }
 
 /* На небольших ноутбуках уменьшаем отступы и подписи */
@@ -839,6 +872,153 @@ body.modal-open { overflow: hidden; }
   .stat span {
     font-size: 14px;
   }
+}
+
+/* Планшетная сетка и более компактная версия для небольших ноутбуков */
+@media (max-width: 1279px) {
+  body { --page-gutter: clamp(16px, 5vw, 56px); }
+  .page-container { width: calc(100% - 2 * var(--page-gutter)); }
+
+  .hero { column-gap: 32px; min-height: 520px; }
+  .hero__copy { width: calc(100% - var(--page-gutter)); margin-left: var(--page-gutter); }
+  .hero h1 { font-size: clamp(34px, 4.2vw, 46px); }
+  .hero__actions { flex-wrap: wrap; }
+  .hero__actions, .stats { margin-top: 32px; }
+  .stats { gap: 10px; }
+  .stat span { white-space: normal; }
+  .hero__visual { min-height: 0; }
+  .hero__seal { top: auto; bottom: 30px; left: calc(50% - 52px); width: 104px; height: 104px; }
+
+  .content-section { margin-block: 80px; }
+  .section-header, .cta__content { gap: 32px; }
+  .section-header { margin-bottom: 32px; }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-grid--carousel:not(:target) > :nth-child(n + 3) { display: none; }
+  .property-card__image { height: clamp(180px, 24vw, 255px); }
+
+  .footer-main { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 48px; }
+  .footer-brand { gap: 16px; }
+  .footer-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  .footer-column h3 { margin-bottom: 16px; }
+  .footer-column ul { gap: 10px; }
+  .footer-column a { white-space: normal; }
+}
+
+@media (max-width: 959px) {
+  .announcement { min-height: 49px; height: auto; padding: 10px 62px; }
+  .announcement p { text-align: center; }
+  .announcement__close { right: 12px; width: 44px; height: 44px; }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero__copy-wrap { padding-block: 40px; }
+  .stat { padding-inline: 10px; }
+  .stat strong { font-size: 26px; }
+  .cta__content { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 767px) {
+  .navbar {
+    min-height: 66px;
+    height: auto;
+    grid-template-columns: 1fr auto;
+    gap: 0 16px;
+    padding-block: 11px;
+  }
+
+  .navbar__menu {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 10px;
+    margin-top: 11px;
+    padding-block: 10px 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-links { flex-direction: column; align-items: stretch; gap: 4px; }
+  .nav-link, .nav-contact { justify-content: flex-start; padding-inline: 14px; }
+  .nav-contact { justify-self: stretch; }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    width: calc(100% - 2 * var(--page-gutter));
+    margin: 20px auto 28px;
+    overflow: visible;
+  }
+  .hero__visual {
+    grid-area: 1 / 1;
+    aspect-ratio: 1.15;
+    max-height: 440px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .hero__seal {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    align-self: end;
+    margin-left: 12px;
+    width: 78px;
+    height: 78px;
+    transform: translateY(30px);
+  }
+  .hero__copy-wrap { grid-row: 2; padding: 48px 0 0; }
+  .hero__copy { width: 100%; margin: 0; }
+  .hero h1 { font-size: clamp(30px, 8vw, 46px); }
+  .hero__description { margin-top: 14px; }
+  .hero__actions, .stats { margin-top: 24px; }
+  .hero__actions { gap: 10px; }
+  .hero__actions .button { flex: 1; }
+  .stat { min-height: 84px; padding-block: 8px; text-align: center; }
+
+  .feature-card { min-height: 120px; gap: 10px; padding: 20px 10px; }
+  .feature-card picture:not(.feature-card__arrow) img { width: 46px; height: 46px; }
+  .feature-card__arrow { top: 10px; right: 10px; }
+  .feature-card__arrow img { width: 18px; height: 18px; }
+
+  .content-section { margin-block: 64px; }
+  .section-header { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 22px; }
+  .section-decoration { top: -24px; left: 0; width: 40px; height: auto; }
+  .content-section h2, .cta h2 { font-size: clamp(27px, 5vw, 36px); line-height: 1.22; }
+  .card-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .card-grid--carousel:not(:target) > :nth-child(n + 2) { display: none; }
+  .property-card, .review-card, .faq-card { padding: 18px; }
+  .property-card__image { height: clamp(170px, 52vw, 285px); }
+  .property-card__content { gap: 16px; margin-top: 16px; }
+  .review-card { min-height: 0; gap: 18px; }
+  .review-card__text, .faq-card h3, .faq-card p { min-height: 0; }
+  .faq-card { gap: 16px; }
+  .section-navigation { align-items: center; margin-top: 18px; padding-top: 12px; }
+
+  .cta__content { gap: 22px; padding-block: 40px; }
+  .footer-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 14px; }
+  .footer-email { max-width: 100%; }
+  .footer-email input { font-size: 16px; }
+  .footer-email button { display: grid; place-items: center; width: 44px; height: 44px; }
+  .footer-bottom__content { flex-direction: column; gap: 12px; padding-block: 20px; }
+  .footer-legal { justify-content: center; flex-wrap: wrap; gap: 4px 16px; padding-block: 0; text-align: center; }
+  .footer-social a { width: 44px; height: 44px; }
+
+  .property-dialog {
+    width: calc(100% - 24px);
+    max-width: none;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+  }
+  .property-dialog__header { margin-bottom: 12px; }
+  .property-dialog__image { height: clamp(145px, 38vw, 240px); }
+  .property-dialog h2 { margin-top: 16px; font-size: 25px; }
+  .property-dialog__footer { gap: 12px; }
+}
+
+@media (max-width: 479px) {
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:last-child { grid-column: 1 / -1; }
+  .property-card__footer { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cta .button { align-self: stretch; }
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-email { width: 100%; }
 }
 
 /* Размеры первого экрана для больших мониторов */
